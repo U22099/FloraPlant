@@ -24,10 +24,8 @@ export default function Navbar({ onAddPlant }: NavbarProps) {
           </Link>
           
           <nav className="hidden md:flex items-center space-x-6">
-            <Link href="/">
-              <a className="text-foreground hover:text-primary transition-colors" data-testid="nav-dashboard">
-                Dashboard
-              </a>
+            <Link href="/" className="text-foreground hover:text-primary transition-colors" data-testid="nav-dashboard">
+              Dashboard
             </Link>
             <a href="#analysis" className="text-muted-foreground hover:text-primary transition-colors">
               AI Analysis
@@ -63,10 +61,8 @@ export default function Navbar({ onAddPlant }: NavbarProps) {
         {isMobileMenuOpen && (
           <div className="md:hidden border-t border-border py-4">
             <nav className="flex flex-col space-y-3">
-              <Link href="/">
-                <a className="text-foreground hover:text-primary transition-colors py-2">
-                  Dashboard
-                </a>
+              <Link href="/" className="text-foreground hover:text-primary transition-colors py-2">
+                Dashboard
               </Link>
               <a href="#analysis" className="text-muted-foreground hover:text-primary transition-colors py-2">
                 AI Analysis

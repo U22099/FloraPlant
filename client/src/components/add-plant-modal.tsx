@@ -10,6 +10,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 import {
   Form,
@@ -55,7 +56,7 @@ export default function AddPlantModal({ isOpen, onClose }: AddPlantModalProps) {
       name: "",
       scientificName: "",
       currentHeight: undefined,
-      age: "",
+      age: undefined,
       location: "",
       notes: "",
       wateringFrequency: "weekly",
@@ -68,9 +69,12 @@ export default function AddPlantModal({ isOpen, onClose }: AddPlantModalProps) {
     mutationFn: async (data: AddPlantForm) => {
       const formData = new FormData();
       
-      // Add form fields
+      // Add form fields - ensure name is always included
+      formData.append("name", data.name || "");
+      
+      // Add other form fields
       Object.entries(data).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== "") {
+        if (key !== "name" && value !== undefined && value !== null && value !== "") {
           formData.append(key, value.toString());
         }
       });
@@ -134,6 +138,9 @@ export default function AddPlantModal({ isOpen, onClose }: AddPlantModalProps) {
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="modal-add-plant">
         <DialogHeader>
           <DialogTitle className="text-2xl font-heading font-bold">Add New Plant</DialogTitle>
+          <DialogDescription>
+            Add a new plant to your collection with photo and care information
+          </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
