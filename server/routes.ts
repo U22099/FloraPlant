@@ -52,8 +52,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/plants", upload.single('image'), async (req, res) => {
     try {
-      const plantData = insertPlantSchema.parse(req.body);
-      
+      console.log(req.body);
+      const body = req.body;
+
+      // Parse numeric fields from string to number
+      const currentHeight = body.currentHeight ? parseFloat(body.currentHeight as string) : undefined;
+      const age = body.age ? parseFloat(body.age as string) : undefined;
+
+      // Validate and coerce types from incoming FormData
+      const newPlant = {
+        name: body.name as string,
+        scientificName: body.scientificName as string | null,
+        currentHeight: !isNaN(currentHeight as number) && currentHeight !== undefined ? currentHeight : null,
+        age: !isNaN(age as number) && age !== undefined ? age : null,
+        location: body.location as string | null,
+        notes: body.notes as string | null,
+        wateringFrequency: body.wateringFrequency as
+          | "daily"
+          | "weekly"
+          | "bi-weekly"
+          | "monthly",
+        fertilizingFrequency: body.fertilizingFrequency as
+          | "weekly"
+          | "bi-weekly"
+          | "monthly"
+          | "annually",
+        repottingFrequency: body.repottingFrequency as
+          | "annually"
+          | "bi-annually"
+          | "every-few-years",
+      };
+
+      const plantData = insertPlantSchema.parse(newPlant);
+
       // Handle image upload
       if (req.file) {
         const imageUrl = `/uploads/${req.file.filename}`;
@@ -71,7 +102,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/plants/:id", upload.single('image'), async (req, res) => {
     try {
       const updates = insertPlantSchema.partial().parse(req.body);
-      
+
       // Handle image upload
       if (req.file) {
         updates.imageUrl = `/uploads/${req.file.filename}`;
@@ -111,12 +142,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/plants/:plantId/growth", upload.single('image'), async (req, res) => {
     try {
+      const body = req.body;
+      const currentHeight = body.currentHeight ? parseFloat(body.currentHeight as string) : undefined;
+
+      const plant = {
+        currentHeight: !isNaN(currentHeight as number) && currentHeight !== undefined ? currentHeight : null,
+        notes: body.notes as string | null,
+      };
+      
       const recordData = insertGrowthRecordSchema.parse({
-        ...req.body,
+        ...plant,
         plantId: req.params.plantId,
       });
 
-      // Handle image upload
       if (req.file) {
         recordData.imageUrl = `/uploads/${req.file.filename}`;
       }
@@ -157,10 +195,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const imagePath = req.file.path;
-      
+
       try {
         const { analysis, confidence } = await analyzePlantHealth(imagePath);
-        
+
         const healthAnalysis = await storage.createHealthAnalysis({
           plantId: req.params.plantId,
           imageUrl: `/uploads/${req.file.filename}`,
@@ -177,7 +215,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.json(healthAnalysis);
       } catch (geminiError) {
         console.error("Gemini analysis error:", geminiError);
-        res.status(500).json({ 
+        res.status(500).json({
           error: "Failed to analyze plant health",
           details: geminiError instanceof Error ? geminiError.message : 'Unknown error'
         });
@@ -196,13 +234,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const imagePath = req.file.path;
-      
+
       try {
         const identification = await identifyPlant(imagePath);
         res.json(identification);
       } catch (geminiError) {
         console.error("Gemini identification error:", geminiError);
-        res.status(500).json({ 
+        res.status(500).json({
           error: "Failed to identify plant",
           details: geminiError instanceof Error ? geminiError.message : 'Unknown error'
         });
